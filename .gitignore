@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.hallmark/
+*.lnk
+*.db
+*.log
+data/imoveis_jampa/dados/
+data/imoveis_jampa/relatorios/
+selic_vs_imoveis/dados/

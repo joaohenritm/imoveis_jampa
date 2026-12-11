@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Onde investir em imóveis em João Pessoa: rentabilidade do aluguel por bairro, tipo de imóvel e faixa de preço, a partir de anúncios.">
+<title>__TITULO__</title>
+<style>/*__CSS__*/
+.nav{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+.nav a{font-size:13px;padding:6px 12px;border:1px solid var(--border);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--surface-1)}
+.nav a.on{font-weight:600;background:var(--wash)}
+.nav a:hover{background:var(--wash)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2)}
+.badge i{width:8px;height:8px;border-radius:50%;display:inline-block;border:1.5px solid var(--ink-2)}
+.badge.alta i{background:var(--ink-2)}
+.badge.média i{background:linear-gradient(90deg,var(--ink-2) 50%,transparent 50%)}
+.olist{list-style:none;margin:0;padding:0;font-size:13px}
+.olist li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--grid)}
+.olist li:last-child{border:0}
+.olist .t{font-weight:600}.olist .s{color:var(--ink-2);font-size:12px}
+.olist .y{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.olist .y small{display:block;font-weight:400;color:var(--ink-2);font-size:12px}
+a.lk{color:var(--venda);text-decoration:none}a.lk:hover{text-decoration:underline}
+th.sort{cursor:pointer}th.sort:hover{color:var(--ink)}
+.warn{font-size:14px;color:var(--ink);background:var(--wash);border-radius:4px;padding:12px 16px;margin:0 0 16px;line-height:1.55;max-width:880px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<!--__CABECALHO__-->
+<main>
+<div class="tiles" id="kpis" style="margin-top:28px"></div>
+
+<h2>Principais conclusões</h2>
+<p class="sub">Calculadas automaticamente a partir dos anúncios desta coleta.</p>
+<div class="g3" id="conclusoes"></div>
+
+<h2>Melhores bairros para investir em aluguel</h2>
+<p class="sub">Rentabilidade líquida estimada: aluguel anual sobre o preço de compra, já descontando <span id="prem"></span>. Só bairros com confiança média ou alta.</p>
+<div class="g2">
+  <div class="card"><h3>Rentabilidade líquida estimada (% ao ano)</h3><p class="sub">Passe o mouse para ver o tipo de imóvel que mais rende em cada bairro.</p><div class="hb" id="top-bairros"></div></div>
+  <div class="card"><h3>Rentabilidade por região</h3><p class="sub">Bruta, média ponderada dos segmentos de cada região.</p><div class="hb" id="por-regiao"></div>
+    <h3 style="margin-top:24px">Por faixa de preço do imóvel</h3><p class="sub">Bruta, pelo preço mediano do segmento.</p><div id="por-faixa"></div></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h3>Todos os bairros</h3>
+  <p class="sub">Clique no título de uma coluna para ordenar. Confiança: <span class="badge alta"><i></i>alta</span> 20+ anúncios de aluguel e 50+ de venda; <span class="badge média"><i></i>média</span> 10+ e 20+; <span class="badge baixa"><i></i>baixa</span> menos que isso; use só como indicação.</p>
+  <div class="scroll" style="max-height:520px"><table id="tab-bairros"></table></div>
+</div>
+
+<h2>Melhores opções por orçamento</h2>
+<p class="sub">Combinações de bairro e tipo de imóvel com maior rentabilidade bruta, separadas pelo preço típico de compra (confiança média ou alta).</p>
+<div class="g3" id="orcamentos"></div>
+
+<h2>Quanto custa entrar x quanto rende</h2>
+<p class="sub">Cada ponto é um tipo de imóvel num bairro (ex.: apartamento de 2 quartos nos Bancários). Eixo horizontal: preço mediano de compra (escala logarítmica). Eixo vertical: rentabilidade bruta. Pontos claros têm poucos anúncios.</p>
+<div class="card"><div class="lg" id="sc-lg"></div><div id="scatter"></div></div>
+
+<h2>Que tipo de imóvel rende mais</h2>
+<div class="g2">
+  <div class="card"><h3>Por tipo</h3><p class="sub">Rentabilidade bruta média (% a.a.).</p><div id="por-tipo"></div></div>
+  <div class="card"><h3>Apartamentos por nº de quartos</h3><p class="sub">Rentabilidade bruta média (% a.a.).</p><div id="por-quartos"></div></div>
+</div>
+
+<h2>Para quem vai comprar</h2>
+<div class="g2">
+  <div class="card"><h3>Quanto custa um apartamento de 2 quartos</h3><p class="sub">Preço mediano pedido, por bairro (bairros com 10+ anúncios), do mais barato ao mais caro.</p><div class="scroll" style="max-height:560px"><div class="hb" id="dois"></div></div></div>
+  <div class="card">
+    <h3>Particular x imobiliária</h3><p class="sub">R$/m² pedido em relação ao típico de imóveis iguais (mesmo bairro, tipo e quartos).</p><div class="tiles" id="part"></div>
+    <h3 style="margin-top:24px">Quanto a vaga de garagem acrescenta</h3><p class="sub">Apartamentos: R$/m² a mais que os de 1 vaga, no mesmo bairro e com o mesmo nº de quartos.</p><div class="hb" id="vagas"></div>
+  </div>
+  <div class="card"><h3>Onde os preços variam mais</h3><p class="sub">Faixa do R$/m² de venda entre o 1º e o 3º quartil. Faixas largas indicam mais espaço para achar preço bom e negociar.</p><div class="hb rg" id="disp"></div></div>
+  <div class="card"><h3>Condomínio em relação ao aluguel</h3><p class="sub">Mediana do condomínio ÷ aluguel nos anúncios de aluguel.</p><div class="hb" id="condo"></div></div>
+</div>
+
+<h2>Possíveis oportunidades</h2>
+<p class="warn">Anúncios de venda com R$/m² pelo menos 30% abaixo do típico de imóveis parecidos (mesmo bairro, tipo e nº de quartos, área semelhante). Muitos podem ter explicação: imóvel para reformar, erro no anúncio, área informada errada ou golpe. <b>Confira sempre antes de qualquer contato ou pagamento.</b></p>
+<div class="card"><div class="scroll" style="max-height:560px"><table id="oport"></table></div></div>
+
+<h2>Como ler estes números</h2>
+<ul class="notes" id="notas"></ul>
+</main>
+<!--__RODAPE__-->
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script type="application/json" id="dados">/*__DADOS__*/null</script>
+<script>
+const D = JSON.parse(document.getElementById('dados').textContent);
+const fmt = (v, c = 0) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
+const brl = (v, c = 0) => v == null || isNaN(v) ? '–' : 'R$ ' + fmt(v, c);
+const brlK = v => v == null ? '–' : v >= 1e6 ? 'R$ ' + fmt(v / 1e6, 2) + ' mi' : v >= 1e4 ? 'R$ ' + fmt(v / 1e3, 0) + ' mil' : brl(v);
+const pct = (v, c = 1) => v == null ? '–' : fmt(v, c) + '%';
+const sinal = (v, c = 0) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), c) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const P = D.premissas;
+const tip = document.getElementById('tip');
+function showTip(e, h) { tip.innerHTML = h; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px'; }
+const hideTip = () => tip.style.display = 'none';
+const bindTip = (el, fn) => { el.addEventListener('mousemove', e => showTip(e, fn())); el.addEventListener('mouseleave', hideTip); };
+const badge = c => `<span class="badge ${c}"><i></i>${c}</span>`;
+
+function hbar(id, rows, {val, fmtv, cor = 'venda', tipf, labw = '170px', maxv}) {
+  const el = document.getElementById(id); el.style.setProperty('--labw', labw);
+  const max = maxv || Math.max(...rows.map(val), 0) || 1;
+  el.innerHTML = rows.map((r, i) => `<div class="row" data-i="${i}"><span class="lab">${esc(r.nome)}</span>
+    <div class="track"><div class="fill" style="width:${(Math.max(val(r), 0) / max * 100).toFixed(1)}%;background:var(--${cor})"></div></div>
+    <span class="val">${fmtv(val(r))}</span></div>`).join('') || '<p class="sub">Sem dados suficientes.</p>';
+  if (tipf) el.querySelectorAll('.row').forEach(row => bindTip(row, () => tipf(rows[+row.dataset.i])));
+}
+function cols(id, rows, {val, lab, fmtv, cor = 'venda', tipf}) {
+  const el = document.getElementById(id);
+  const max = Math.max(...rows.map(r => Math.abs(val(r) || 0))) || 1;
+  el.innerHTML = `<div class="cols">${rows.map((r, i) => `<div class="c" data-i="${i}"><span class="v">${fmtv(val(r))}</span>
+     <div class="bar" style="height:${(Math.abs(val(r) || 0) / max * 82).toFixed(1)}%;background:var(--${cor})"></div></div>`).join('')}</div>
+     <div class="collabs">${rows.map(r => `<span>${esc(lab(r))}</span>`).join('')}</div>`;
+  if (tipf) el.querySelectorAll('.c').forEach(c => bindTip(c, () => tipf(rows[+c.dataset.i])));
+}
+
+/* cabeçalho */
+document.getElementById('intro').innerHTML = `Baseado em ${fmt(D.meta.n_venda)} anúncios de venda e ${fmt(D.meta.n_aluguel)} de aluguel coletados em ${D.meta.data} (${esc(D.meta.fontes)}). ` +
+  `A rentabilidade compara imóveis equivalentes: mesmo bairro, tipo e número de quartos. Valores são os <b>pedidos nos anúncios</b>.`;
+document.getElementById('prem').textContent = `${P.vacancia} mês de vacância por ano e ${fmt(P.adm)}% de taxa de administração (antes do imposto de renda)`;
+const tile = (k, v, n) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+const conf = D.bairros.filter(b => b.confianca !== 'baixa');
+document.getElementById('kpis').innerHTML =
+  tile('Rentabilidade bruta média', pct(D.cidade.bruta) + ' a.a.', 'aluguel anual ÷ preço de compra') +
+  tile('Rentabilidade líquida estimada', pct(D.cidade.liquida) + ' a.a.', 'após vacância e administração') +
+  tile('Retorno do investimento', fmt(100 / D.cidade.liquida, 0) + ' anos', 'só com o aluguel, sem valorização') +
+  (conf[0] ? tile('Bairro com maior retorno', esc(conf[0].bairro), pct(conf[0].liquida) + ' líquido ao ano') : '') +
+  tile('Particulares x imobiliárias', sinal(D.particular.particular - D.particular.imobiliaria), 'diferença no R$/m² pedido');
+document.getElementById('conclusoes').innerHTML = D.conclusoes.map(i => `<div class="card insight"><h3>${esc(i.titulo)}</h3><p>${i.texto}</p></div>`).join('');
+
+/* bairros */
+const tipB = b => `<b>${esc(b.bairro)}</b> · ${esc(b.regiao)}<br>Líquida estimada <b>${pct(b.liquida)}</b> a.a. (bruta ${pct(b.bruta)})<br>` +
+  `Retorno em ~${fmt(b.payback, 0)} anos<br>Preço típico ${brlK(b.ticket)} · aluguel típico ${brl(b.aluguel)}<br>` +
+  `Tipo que mais rende: ${esc(b.melhor)} (${pct(b.melhor_bruta)} bruto)<br>${fmt(b.a_n)} anúncios de aluguel · ${fmt(b.v_n)} de venda<br>Confiança ${b.confianca}`;
+hbar('top-bairros', conf.slice(0, 15).map(b => ({...b, nome: b.bairro})), {val: b => b.liquida, fmtv: v => pct(v), cor: 'aluguel', tipf: tipB});
+hbar('por-regiao', D.por_regiao.map(r => ({...r, nome: r.faixa})), {val: r => r.bruta, fmtv: v => pct(v), cor: 'aluguel', labw: '120px',
+  tipf: r => `<b>${esc(r.faixa)}</b><br>Rentabilidade bruta ${pct(r.bruta)} a.a.`});
+cols('por-faixa', D.por_faixa, {val: r => r.bruta, lab: r => r.faixa, fmtv: v => pct(v), cor: 'aluguel', tipf: r => `<b>${r.faixa}</b><br>Bruta ${pct(r.bruta)} a.a.`});
+
+const COLS = [['bairro', 'Bairro', v => esc(v)], ['regiao', 'Região', v => esc(v)], ['liquida', 'Líquida est.', v => pct(v)], ['bruta', 'Bruta', v => pct(v)],
+  ['payback', 'Retorno (anos)', v => fmt(v, 0)], ['ticket', 'Preço típico', brlK], ['aluguel', 'Aluguel típico', v => brl(v)],
+  ['melhor', 'Tipo que mais rende', v => esc(v)], ['confianca', 'Confiança', badge], ['a_n', 'Anúncios aluguel', v => fmt(v)]];
+let sk = 'liquida', sd = -1;
+function tabela() {
+  const rows = [...D.bairros].sort((a, b) => { const x = a[sk], y = b[sk]; return typeof x === 'string' ? sd * x.localeCompare(y, 'pt-BR') : sd * ((x ?? -1e18) - (y ?? -1e18)); });
+  const t = document.getElementById('tab-bairros');
+  t.innerHTML = '<thead><tr>' + COLS.map(([k, l]) => `<th class="sort" data-k="${k}">${l}${k === sk ? (sd < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + COLS.map(([k, , f]) => `<td>${f(r[k])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  t.querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; sd = k === sk ? -sd : (['bairro', 'regiao', 'melhor', 'confianca'].includes(k) ? 1 : -1); sk = k; tabela(); });
+}
+tabela();
+
+/* orçamentos */
+document.getElementById('orcamentos').innerHTML = D.orcamentos.map(o => `<div class="card"><h3>${esc(o.nome)}</h3><ol class="olist">${
+  o.itens.map(x => `<li><div><div class="t">${esc(x.seg)}</div><div class="s">${esc(x.bairro)}, compra ~${brlK(x.preco)}, aluga ~${brl(x.aluguel)}</div></div>
+    <div class="y">${pct(x.bruta)}<small>bruto a.a.</small></div></li>`).join('') || '<li class="s">Sem segmentos com dados suficientes.</li>'}</ol></div>`).join('');
+
+/* dispersão */
+// vermelho, azul e verde-água: trio validado para todos os pares (dispersão)
+const TIPOS = [['apartamento', 'Apartamento', 's1'], ['kitnet/flat', 'Kitnet/flat', 's2'], ['casa', 'Casa', 's4']];
+document.getElementById('sc-lg').innerHTML = TIPOS.map(([, l, c]) => `<span><i class="sw" style="background:var(--${c})"></i>${l}</span>`).join('') +
+  '<span><i class="sw" style="background:var(--ink-2);opacity:.35"></i>confiança baixa</span>';
+(function scatter() {
+  const pts = D.scatter, el = document.getElementById('scatter');
+  const W = 1100, H = 460, m = {l: 56, r: 20, t: 14, b: 44};
+  const xs = pts.map(p => p.preco), x0 = Math.log10(Math.min(...xs) * 0.85), x1 = Math.log10(Math.max(...xs) * 1.15);
+  const ymax = Math.ceil(Math.max(...pts.map(p => p.bruta)) / 2) * 2 + 1;
+  const X = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Preço de compra contra rentabilidade bruta por segmento">`;
+  for (let t = 0; t <= ymax; t += 2) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t}%</text>`;
+  [100e3, 200e3, 300e3, 500e3, 1e6, 2e6, 3e6].filter(v => Math.log10(v) >= x0 && Math.log10(v) <= x1)
+    .forEach(v => s += `<text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${brlK(v)}</text>`);
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--axis)"/>`;
+  const med = D.cidade.bruta;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(med)}" y2="${Y(med)}" stroke="var(--ink-2)" stroke-dasharray="4 4"/>
+        <text x="${W - m.r}" y="${Y(med) - 6}" text-anchor="end">média da cidade ${pct(med)}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle">Preço mediano de compra</text>`;
+  s += `<text transform="translate(14 ${(H - m.b) / 2}) rotate(-90)" text-anchor="middle">Rentabilidade bruta (% a.a.)</text>`;
+  const cor = Object.fromEntries(TIPOS.map(([k, , c]) => [k, c]));
+  const ord = pts.map((p, i) => ({p, i})).sort((a, b) => b.p.a_n - a.p.a_n);
+  ord.forEach(({p, i}) => { const r = 4 + Math.min(Math.sqrt(p.a_n), 9);
+    s += `<circle data-i="${i}" cx="${X(p.preco)}" cy="${Y(p.bruta)}" r="${r}" style="fill:var(--${cor[p.tipo]});stroke:var(--surface-1);stroke-width:1.5;cursor:pointer;opacity:${p.conf === 'baixa' ? .35 : .9}"/>`; });
+  el.innerHTML = s + '</svg>';
+  el.querySelectorAll('circle').forEach(c => bindTip(c, () => { const p = pts[+c.dataset.i];
+    return `<b>${esc(p.seg)}</b> · ${esc(p.bairro)}<br>Compra ~${brlK(p.preco)} · aluguel ~${brl(p.aluguel)}<br>Rentabilidade bruta <b>${pct(p.bruta)}</b> a.a.<br>${fmt(p.v_n)} anúncios de venda · ${fmt(p.a_n)} de aluguel<br>Confiança ${p.conf}`; }));
+  el.querySelector('svg').style.cssText = 'width:100%;height:auto;display:block';
+  el.querySelectorAll('text').forEach(t => { t.style.fontSize = '12px'; t.style.fill = 'var(--ink-2)'; });
+})();
+
+/* tipos */
+cols('por-tipo', D.por_tipo, {val: r => r.bruta, lab: r => r.faixa, fmtv: v => pct(v), cor: 'aluguel', tipf: r => `<b>${r.faixa}</b><br>Bruta ${pct(r.bruta)} a.a.`});
+cols('por-quartos', D.por_quartos, {val: r => r.bruta, lab: r => r.faixa, fmtv: v => pct(v), cor: 'aluguel', tipf: r => `<b>${r.faixa}</b><br>Bruta ${pct(r.bruta)} a.a.`});
+
+/* compra */
+hbar('dois', D.dois_quartos.map(x => ({...x})), {val: x => x.preco, fmtv: brlK, tipf: x => `<b>${esc(x.nome)}</b><br>Apartamento de 2 quartos<br>Preço mediano ${brl(x.preco)}<br>${fmt(x.n)} anúncios`});
+const p = D.particular;
+document.getElementById('part').innerHTML = tile('Particulares', sinal(p.particular), fmt(p.n_part) + ' anúncios') + tile('Imobiliárias', sinal(p.imobiliaria), fmt(p.n_imob) + ' anúncios');
+hbar('vagas', D.vagas.map(x => ({...x, nome: x.faixa})), {val: r => r.rel, fmtv: v => sinal(v, 1), labw: '90px',
+  tipf: r => `<b>${r.faixa}</b><br>${sinal(r.rel, 1)} no R$/m² em relação a apartamentos de 1 vaga<br>${fmt(r.n)} anúncios`});
+(function disp() {
+  const rows = D.dispersao, el = document.getElementById('disp'); el.style.setProperty('--labw', '150px');
+  const max = Math.max(...rows.map(r => r.p75)) * 1.05;
+  el.innerHTML = rows.map((r, i) => `<div class="row" data-i="${i}"><span class="lab">${esc(r.nome)}</span><div class="track">
+    <div class="band" style="left:${r.p25 / max * 100}%;width:${(r.p75 - r.p25) / max * 100}%;background:var(--venda);opacity:.6"></div></div>
+    <span class="val">${fmt(r.spread, 1)}×</span></div>`).join('') +
+    `<div class="axisrow"><span></span><div class="ticks"><span>R$ 0</span><span>${brl(max / 2)}</span><span>${brl(max)}</span></div><span></span></div>`;
+  el.querySelectorAll('.row').forEach(row => bindTip(row, () => { const r = rows[+row.dataset.i];
+    return `<b>${esc(r.nome)}</b><br>25% mais baratos: até ${brl(r.p25)}/m²<br>25% mais caros: a partir de ${brl(r.p75)}/m²<br>${fmt(r.n)} anúncios`; }));
+})();
+hbar('condo', D.condominio.map(x => ({...x})), {val: x => x.pc, fmtv: v => pct(v, 0), cor: 'aluguel', labw: '120px',
+  tipf: x => `<b>${esc(x.nome)}</b><br>Condomínio = ${pct(x.pc, 0)} do aluguel (mediana)<br>Condomínio mediano ${brl(x.condo)}<br>${fmt(x.n)} anúncios`});
+
+/* oportunidades */
+document.getElementById('oport').innerHTML = '<thead><tr><th>Bairro</th><th>Imóvel</th><th>Área</th><th>Preço</th><th>R$/m²</th><th>R$/m² típico</th><th>Abaixo do típico</th><th>Anúncio</th></tr></thead><tbody>' +
+  D.oportunidades.map(o => `<tr><td>${esc(o.bairro)}</td><td>${esc(o.tipo)}</td><td>${fmt(o.area)} m²</td><td>${brl(o.preco)}</td><td>${brl(o.m2)}</td><td>${brl(o.m2_seg)}</td>
+    <td>${pct(o.desconto, 0)}</td><td><a class="lk" href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.titulo)}">abrir ↗</a></td></tr>`).join('') + '</tbody>';
+
+document.getElementById('notas').innerHTML = [
+  'Os valores são <b>pedidos nos anúncios</b>. Na negociação, o preço de compra costuma cair, o que aumenta a rentabilidade real.',
+  `Rentabilidade bruta = aluguel mediano × 12 ÷ preço de venda mediano de imóveis do mesmo bairro, tipo e nº de quartos. Um segmento só entra com pelo menos ${P.min_v} anúncios de venda e ${P.min_a} de aluguel.`,
+  `Líquida estimada = bruta × ${fmt(P.fator * 100, 1)}%, descontando ${P.vacancia} mês vazio por ano e ${fmt(P.adm)}% de administração. Não inclui imposto de renda sobre aluguel, manutenção, seguro nem custos de compra (ITBI e escritura, cerca de 4–5% do preço).`,
+  'Condomínio e IPTU normalmente ficam com o inquilino e não entram na conta; quando o imóvel está vazio, ficam com o dono.',
+  'Os aluguéis considerados são mensais (contrato tradicional). Aluguel por temporada, como Airbnb na orla, pode render mais, com mais trabalho e risco.',
+  'Rentabilidade não inclui a valorização do imóvel. Bairros caros costumam render menos de aluguel, mas podem valorizar mais.',
+  'Esta análise é informativa e não é recomendação de investimento.',
+  `Gerado em ${D.meta.gerado}.`,
+].map(t => `<li>${t}</li>`).join('');
+</script>
+</body>
+</html>

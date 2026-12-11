@@ -1,0 +1,426 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .sv { max-width: 980px; margin: 0 auto; font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sv h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0 0 var(--cds-gap-sm); }
+  .sv h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); }
+  .sv .sub { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+  .sv .lead { font-size: var(--cds-font-size-body); line-height: 1.6; margin: 0 0 var(--cds-gap-sm); max-width: 760px; }
+  .sv .note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; margin: var(--cds-gap-xs) 0 0; max-width: 760px; }
+  .sv .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sv .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); margin: var(--cds-gap-lg) 0; }
+  .sv .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .sv .card .k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+  .sv .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; white-space: nowrap; }
+  .sv .card .line { margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-body); }
+  .sv .card .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sv .card.win { border-color: var(--color-ok); }
+  .sv .chart { position: relative; min-height: 300px; width: 100%; }
+  .sv .chart svg { display: block; width: 100%; overflow: visible; }
+  .sv .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sv .chart .grid line { stroke: var(--cds-chart-grid); }
+  .sv .chart .domain { stroke: var(--cds-chart-axis); }
+  .sv .chart .tick line { stroke: var(--cds-chart-grid); }
+  .sv .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); margin: var(--cds-gap-sm) 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sv .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sv .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .sv .sw.box { height: 10px; width: 10px; }
+  .sv .sw.band { height: 10px; width: 14px; background: var(--cds-chart-muted); opacity: .35; }
+  .sv .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; z-index: 2; }
+  .sv .tip b { font-weight: var(--cds-font-weight-medium); }
+  .sv .tip .t { color: var(--cds-text-secondary); }
+  .sv .tablewrap { overflow-x: auto; }
+  .sv table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+  .sv th, .sv td { text-align: left; padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .sv th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sv td.r, .sv th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sv tr.total td { font-weight: var(--cds-font-weight-medium); border-bottom: none; }
+  .sv .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+  .sv .two h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .sv details { margin-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-md); }
+  .sv summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .sv ul { padding-left: 1.2em; line-height: 1.6; max-width: 760px; }
+  .sv .ok { color: var(--color-ok); }
+  .sv .bad { color: var(--color-bad); }
+  .sv .err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="sv" data-read lang="pt-BR">
+  <h1 id="titulo">Tesouro Selic ou imóvel em João Pessoa: o que rendeu mais em 10 anos?</h1>
+  <p class="sub">Apartamento de 70 m² comprado em <span data-draw="num" data-source="principal" data-field="inicio" data-row="0" data-fmt="mes" class="dash-skeleton"></span>, alugado e vendido em <span data-draw="num" data-source="principal" data-field="fim" data-row="0" data-fmt="mes" class="dash-skeleton"></span>, contra o mesmo dinheiro aplicado no Tesouro Selic.</p>
+
+  <p class="lead" id="resposta">Depois de custos e impostos, o imóvel rendeu <b class="num" data-draw="num" data-source="resumo" data-field="retorno_aa" data-where="id=imovel_liquido" data-fmt="pct2">—</b> ao ano e o Tesouro Selic, <b class="num" data-draw="num" data-source="resumo" data-field="retorno_aa" data-where="id=tesouro_liquido" data-fmt="pct2">—</b> ao ano.
+    <span data-draw="veredito"></span>
+    <span data-veredito="empate" hidden>Na prática deu empate: a diferença de <span class="num" data-draw="num" data-source="diferenca" data-fmt="ppabs">—</span> por ano é menor que o efeito de qualquer premissa da tabela de sensibilidade abaixo.</span>
+    <span data-veredito="imovel" hidden>O imóvel ganhou por <span class="num" data-draw="num" data-source="diferenca" data-fmt="ppabs">—</span> por ano.</span>
+    <span data-veredito="tesouro" hidden>O Tesouro Selic ganhou por <span class="num" data-draw="num" data-source="diferenca" data-fmt="ppabs">—</span> por ano.</span>
+  </p>
+  <p class="lead">Só a valorização do imóvel (<span class="num" data-draw="num" data-source="principal" data-field="valorizacao" data-row="0" data-fmt="pct1">—</span> no período) ficou bem abaixo da Selic acumulada (<span class="num" data-draw="num" data-source="principal" data-field="selic_acum" data-row="0" data-fmt="pct1">—</span>). O que aproximou o imóvel da Selic foi o aluguel. A inflação (IPCA) do período foi de <span class="num" data-draw="num" data-source="principal" data-field="inflacao" data-row="0" data-fmt="pct1">—</span>.</p>
+
+  <div class="cards" id="cards">
+    <div class="card" data-card="imovel_liquido">
+      <p class="k">Imóvel, alugado e vendido no fim</p>
+      <p class="big" data-draw="num" data-source="resumo" data-field="valor_final" data-where="id=imovel_liquido" data-fmt="brl">—</p>
+      <p class="line"><b class="num" data-draw="num" data-source="resumo" data-field="retorno_aa" data-where="id=imovel_liquido" data-fmt="pct2">—</b> ao ano</p>
+      <p class="muted">Ganho real de <span class="num" data-draw="num" data-source="resumo" data-field="ganho_real" data-where="id=imovel_liquido" data-fmt="pct1">—</span> acima da inflação. Já sem corretagem e IR.</p>
+    </div>
+    <div class="card" data-card="tesouro_liquido">
+      <p class="k">Tesouro Selic, resgatado no fim</p>
+      <p class="big" data-draw="num" data-source="resumo" data-field="valor_final" data-where="id=tesouro_liquido" data-fmt="brl">—</p>
+      <p class="line"><b class="num" data-draw="num" data-source="resumo" data-field="retorno_aa" data-where="id=tesouro_liquido" data-fmt="pct2">—</b> ao ano</p>
+      <p class="muted">Ganho real de <span class="num" data-draw="num" data-source="resumo" data-field="ganho_real" data-where="id=tesouro_liquido" data-fmt="pct1">—</span> acima da inflação. Já sem custódia e IR.</p>
+    </div>
+    <div class="card" data-card="imovel_sem_vender">
+      <p class="k">Imóvel, sem vender (avaliado a mercado)</p>
+      <p class="big" data-draw="num" data-source="resumo" data-field="valor_final" data-where="id=imovel_sem_vender" data-fmt="brl">—</p>
+      <p class="line"><b class="num" data-draw="num" data-source="resumo" data-field="retorno_aa" data-where="id=imovel_sem_vender" data-fmt="pct2">—</b> ao ano</p>
+      <p class="muted">Sem corretagem nem IR de venda, que só existem se vender.</p>
+    </div>
+  </div>
+  <p class="note">Os três partem do mesmo dinheiro: <span class="num" data-draw="num" data-source="principal" data-field="capital" data-row="0" data-fmt="brl">—</span>, que é o preço do imóvel (<span class="num" data-draw="num" data-source="principal" data-field="preco_compra" data-row="0" data-fmt="brl">—</span>) mais ITBI e cartório.</p>
+
+  <h2 id="patrimonio">Patrimônio mês a mês, antes de custos e impostos</h2>
+  <p class="note">Mesmo valor inicial nos dois. A linha do imóvel soma o valor do apartamento e os aluguéis brutos reinvestidos na Selic.</p>
+  <div class="legend" id="legenda-patrimonio">
+    <span><i class="sw" data-cor="0"></i>Imóvel: valorização + aluguéis</span>
+    <span><i class="sw" data-cor="1"></i>Tesouro Selic</span>
+    <span><i class="sw" data-cor="2"></i>Imóvel: só valorização</span>
+    <span><i class="sw band"></i>Preço de João Pessoa estimado (antes de jan/2018)</span>
+  </div>
+  <div class="chart dash-skeleton" id="grafico-patrimonio" data-draw="patrimonio" data-source="serie"></div>
+
+  <h2 id="ano-a-ano">Ano a ano: valorização do imóvel x Selic x inflação</h2>
+  <p class="note">O preço ficou parado ou caiu de 2017 a 2019, enquanto a Selic seguia rendendo. A virada veio de 2021 a 2025.</p>
+  <div class="legend" id="legenda-anual">
+    <span><i class="sw box" data-cor="0"></i>Valorização do imóvel</span>
+    <span><i class="sw box" data-cor="1"></i>Selic</span>
+    <span><i class="sw box" data-cor="2"></i>IPCA</span>
+  </div>
+  <div class="chart dash-skeleton" id="grafico-anual" data-draw="anual" data-source="anual"></div>
+  <p class="note">Anos com * usam preço estimado para João Pessoa em parte do ano.</p>
+
+  <h2 id="data-de-inicio">E se tivesse começado em outra data?</h2>
+  <p class="note">Rentabilidade líquida ao ano de cada estratégia, do mês de início até nov/2026. Quem comprou antes de 2018 pegou os anos de preço parado; quem comprou de 2019 a 2021 pegou a alta.</p>
+  <div class="legend" id="legenda-janelas">
+    <span><i class="sw" data-cor="0"></i>Imóvel, vendido no fim (líquido)</span>
+    <span><i class="sw" data-cor="1"></i>Tesouro Selic (líquido)</span>
+  </div>
+  <div class="chart dash-skeleton" id="grafico-janelas" data-draw="janelas" data-source="janelas"></div>
+
+  <h2 id="sensibilidade">O resultado muda com as premissas?</h2>
+  <p class="note">Rentabilidade líquida ao ano em 10 anos, trocando uma premissa de cada vez.</p>
+  <div class="tablewrap">
+    <table id="tabela-sensibilidade" data-source="sensibilidade" data-row-key="cenario">
+      <thead><tr><th data-field="cenario">Cenário</th><th class="r" data-field="imovel_aa">Imóvel</th><th class="r" data-field="tesouro_aa">Tesouro Selic</th><th>Quem ganha</th></tr></thead>
+      <tbody data-draw="sensibilidade"></tbody>
+    </table>
+  </div>
+
+  <h2 id="contas">De onde veio cada real</h2>
+  <div class="two">
+    <div>
+      <h3>Imóvel</h3>
+      <table id="conta-imovel">
+        <tbody>
+          <tr><td>Pago na compra (preço + ITBI + cartório)</td><td class="r" data-draw="num" data-source="principal" data-field="capital" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>Vendido por</td><td class="r" data-draw="num" data-source="principal" data-field="venda_final" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>− Corretagem</td><td class="r" data-draw="num" data-source="principal" data-field="corretagem" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>− IR sobre o lucro da venda</td><td class="r" data-draw="num" data-source="principal" data-field="ir_ganho_capital" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>Aluguéis brutos no período (soma)</td><td class="r" data-draw="num" data-source="principal" data-field="alugueis_brutos_soma" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>Aluguéis líquidos (sem vacância, taxa, manutenção e IR)</td><td class="r" data-draw="num" data-source="principal" data-field="alugueis_liquidos_soma" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>+ Aluguéis líquidos reinvestidos, no fim</td><td class="r" data-draw="num" data-source="principal" data-field="caixa_alugueis_final" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>− IR sobre o rendimento desses aluguéis</td><td class="r" data-draw="num" data-source="principal" data-field="ir_caixa_alugueis" data-row="0" data-fmt="brl">—</td></tr>
+          <tr class="total"><td>Total no fim</td><td class="r" data-draw="num" data-source="principal" data-field="imovel_liquido" data-row="0" data-fmt="brl">—</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Aluguel de <span class="num" data-draw="num" data-source="principal" data-field="aluguel_inicio" data-row="0" data-fmt="brl">—</span> por mês no início e <span class="num" data-draw="num" data-source="principal" data-field="aluguel_fim" data-row="0" data-fmt="brl">—</span> no fim. Preço do m²: <span class="num" data-draw="num" data-source="principal" data-field="m2_inicio" data-row="0" data-fmt="brl">—</span> → <span class="num" data-draw="num" data-source="principal" data-field="m2_fim" data-row="0" data-fmt="brl">—</span>.</p>
+    </div>
+    <div>
+      <h3>Tesouro Selic</h3>
+      <table id="conta-tesouro">
+        <tbody>
+          <tr><td>Aplicado</td><td class="r" data-draw="num" data-source="principal" data-field="capital" data-row="0" data-fmt="brl">—</td></tr>
+          <tr><td>Selic acumulada no período (antes da custódia)</td><td class="r" data-draw="num" data-source="principal" data-field="selic_acum" data-row="0" data-fmt="pct1">—</td></tr>
+          <tr><td>− IR sobre o rendimento</td><td class="r" data-draw="num" data-source="principal" data-field="ir_tesouro" data-row="0" data-fmt="brl">—</td></tr>
+          <tr class="total"><td>Total no fim (já sem custódia da B3)</td><td class="r" data-draw="num" data-source="principal" data-field="tesouro_liquido" data-row="0" data-fmt="brl">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="ressalvas">O que a conta não mostra</h2>
+  <ul>
+    <li>O FipeZAP mede o preço <b>pedido</b> nos anúncios, na média da cidade. Imóvel bom em bairro que valorizou (Altiplano, Cabo Branco, Bessa) pode ter ido bem melhor, e outro pode ter ido pior.</li>
+    <li>O imóvel exige todo o dinheiro de uma vez, leva meses para vender e concentra o risco num só bem. O Tesouro Selic tem resgate no dia seguinte e pode ser aplicado aos poucos.</li>
+    <li>Não entra financiamento. Com juros de financiamento acima da Selic, comprar financiado teria piorado o resultado do imóvel.</li>
+    <li>A administração do imóvel dá trabalho (inquilino, reparos, inadimplência). Inadimplência não entrou na conta, só a vacância.</li>
+  </ul>
+
+  <details id="metodo">
+    <summary>Premissas, fontes e lacunas dos dados</summary>
+    <div class="tablewrap">
+      <table id="tabela-premissas" data-source="premissas" data-row-key="premissa">
+        <thead><tr><th data-field="premissa">Premissa</th><th data-field="valor">Valor usado</th></tr></thead>
+        <tbody data-draw="premissas"></tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Preço e aluguel:</b> Índice FipeZAP (Fipe e ZAP), série histórica mensal de João Pessoa: venda desde jan/2018, aluguel e rental yield desde jan/2022. O aluguel usa o rental yield oficial do FipeZAP vezes o preço, que dá um aluguel um pouco menor que dividir as médias de R$/m².</li>
+      <li><b>Antes disso:</b> não há série mensal pública para João Pessoa. De nov/2016 a dez/2017 o preço segue a média de Recife, Salvador e Fortaleza no FipeZAP, que ficou praticamente parada. Isso bate com o Sinduscon-JP, que registrou o m² do Cabo Branco em R$ 8.121 em dez/2016 e R$ 8.096 em fev/2017. O aluguel de 2016 a 2021 segue o FipeZAP nacional de aluguel.</li>
+      <li><b>Selic e inflação:</b> Banco Central, séries SGS 4390 (Selic acumulada no mês) e 433 (IPCA), com o IPCA-15 de nov/2026 no lugar do IPCA ainda não divulgado.</li>
+      <li>O cálculo está no script <b>comparar.py</b>, que acompanha cada fonte de dados desta página.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  window.SV = (() => {
+    const br = (v, d) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const mes = (s) => { const [y, m] = String(s).split('-'); return MESES[+m - 1] + '/' + y; };
+    const fmt = (kind, v) => {
+      if (v == null || (typeof v === 'number' && !isFinite(v))) return '—';
+      switch (kind) {
+        case 'brl': return 'R$ ' + br(Math.round(v), 0);
+        case 'pct1': return br(v * 100, 1) + '%';
+        case 'pct2': return br(v * 100, 2) + '%';
+        case 'ppabs': { const p = Math.abs(v) * 100; return br(p, p < 1 ? 2 : 1) + ' ponto percentual'; }
+        case 'mes': return mes(v);
+        default: return String(v);
+      }
+    };
+    const curto = (v) => v >= 1e6 ? 'R$ ' + br(v / 1e6, 1) + ' mi' : 'R$ ' + br(Math.round(v / 1e3), 0) + ' mil';
+    const parse = d3.utcParse('%Y-%m');
+    const cor = (i) => dash.colors[i % dash.colors.length];
+    const reduz = () => !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    function estado(el, r) {
+      if (r.status === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+      if (r.status === 'loading') return false;
+      el.classList.remove('dash-skeleton');
+      if (r.status === 'error' || r.status === 'missing') {
+        const p = document.createElement('p'); p.className = 'err'; p.textContent = 'Não foi possível carregar estes dados.';
+        el.replaceChildren(p);
+      }
+      return false;
+    }
+    function tip(el) { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); return t; }
+    function mostra(t, el, x, y, linhas) {
+      t.replaceChildren(...linhas.map(([a, b, c]) => { const d = document.createElement('div');
+        if (c) { const s = document.createElement('i'); s.className = 'sw box'; s.style.background = c; s.style.marginRight = '6px'; d.appendChild(s); }
+        const sa = document.createElement('span'); sa.className = b == null ? '' : 't'; sa.textContent = a + (b == null ? '' : ': '); d.appendChild(sa);
+        if (b != null) { const bb = document.createElement('b'); bb.textContent = b; d.appendChild(bb); }
+        return d; }));
+      t.hidden = false;
+      const w = el.clientWidth, tw = t.offsetWidth;
+      t.style.left = Math.max(0, Math.min(w - tw, x + 12 > w - tw ? x - tw - 12 : x + 12)) + 'px';
+      t.style.top = Math.max(0, y - 10) + 'px';
+    }
+    // margem esquerda = rótulo mais largo do eixo y, medido já na página
+    function eixoY(g, y, f, w) {
+      g.call(d3.axisLeft(y).ticks(5).tickFormat(f).tickSize(-w)).call((s) => s.select('.domain').remove());
+      g.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)');
+      let m = 0; g.selectAll('text').each(function () { m = Math.max(m, this.getComputedTextLength()); });
+      return m + 10;
+    }
+    return { fmt, curto, parse, cor, reduz, estado, tip, mostra, eixoY, mes };
+  })();
+
+  document.querySelectorAll('.sv [data-cor]').forEach((s) => { s.style.background = SV.cor(+s.dataset.cor); });
+
+  dash.calc('diferenca', {
+    inputs: ['resumo'],
+    title: 'Diferença ao ano: imóvel − Tesouro Selic',
+    description: 'Rentabilidade líquida ao ano do imóvel vendido no fim menos a do Tesouro Selic, em pontos percentuais.',
+    fn: (resumo) => {
+      const aa = (id) => resumo.find((r) => r.id === id).retorno_aa;
+      return aa('imovel_liquido') - aa('tesouro_liquido');
+    },
+  });
+
+  dash.draw('num', (el) => {
+    const r = dash.data(el.dataset.source);
+    if (r.status !== 'ok') { if (r.status !== 'loading') { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
+    el.classList.remove('dash-skeleton');
+    let v = r.data;
+    if (el.dataset.field) {
+      let row;
+      if (el.dataset.where) { const [k, val] = el.dataset.where.split('='); row = r.data.find((x) => String(x[k]) === decodeURIComponent(val)); }
+      else row = r.data[+(el.dataset.row || 0)];
+      v = row ? row[el.dataset.field] : null;
+    }
+    el.textContent = SV.fmt(el.dataset.fmt, v);
+  });
+
+  dash.draw('veredito', () => {
+    const r = dash.data('diferenca');
+    if (r.status !== 'ok' || typeof r.data !== 'number') return;
+    const qual = Math.abs(r.data) < 0.005 ? 'empate' : r.data > 0 ? 'imovel' : 'tesouro';
+    document.querySelectorAll('.sv [data-veredito]').forEach((s) => { s.hidden = s.dataset.veredito !== qual; });
+    const res = dash.data('resumo');
+    if (res.status === 'ok') {
+      const aa = (id) => (res.data.find((x) => x.id === id) || {}).retorno_aa;
+      const venc = qual === 'empate' ? null : qual === 'imovel' ? 'imovel_liquido' : 'tesouro_liquido';
+      document.querySelectorAll('.sv [data-card]').forEach((c) => c.classList.toggle('win', c.dataset.card === venc));
+    }
+  });
+
+  dash.draw('patrimonio', (el) => {
+    const r = dash.data('serie');
+    if (!SV.estado(el, r)) return;
+    const rows = r.data.map((d) => ({ ...d, t: SV.parse(d.mes) }));
+    const W = el.clientWidth, H = 300, mt = 10, mb = 26, mr = 12;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Linhas do patrimônio mês a mês: imóvel com aluguéis, Tesouro Selic e imóvel só com valorização');
+    const series = [
+      { k: 'imovel_bruto', n: 'Imóvel: valorização + aluguéis', c: SV.cor(0) },
+      { k: 'tesouro_bruto', n: 'Tesouro Selic', c: SV.cor(1) },
+      { k: 'valor_imovel', n: 'Imóvel: só valorização', c: SV.cor(2) },
+    ];
+    const ymax = d3.max(rows, (d) => Math.max(d.imovel_bruto, d.tesouro_bruto, d.valor_imovel));
+    const ymin = d3.min(rows, (d) => Math.min(d.tesouro_bruto, d.valor_imovel));
+    const y = d3.scaleLinear().domain([ymin * 0.95, ymax * 1.03]).nice().range([H - mb, mt]);
+    const gy = svg.append('g').attr('class', 'grid');
+    const ml = SV.eixoY(gy, y, SV.curto, W);
+    const x = d3.scaleUtc().domain(d3.extent(rows, (d) => d.t)).range([ml, W - mr]);
+    gy.attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(SV.curto).tickSize(-(W - ml - mr)))
+      .call((s) => s.select('.domain').remove());
+    const est = rows.filter((d) => !d.dado_real_venda);
+    if (est.length) svg.insert('rect', 'g').attr('x', ml).attr('y', mt).attr('height', H - mb - mt)
+      .attr('width', Math.max(0, x(est[est.length - 1].t) - ml)).style('fill', 'var(--cds-chart-muted)').style('opacity', .15);
+    svg.append('g').attr('transform', `translate(0,${H - mb})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - ml) / 80))).tickFormat(d3.utcFormat('%Y')));
+    const paths = series.map((s) => svg.append('path').datum(rows).attr('fill', 'none').style('stroke', s.c)
+      .attr('stroke-width', 2).attr('stroke-dasharray', s.k === 'valor_imovel' ? '5 4' : null)
+      .attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d[s.k]))));
+    const regua = svg.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-reference)').attr('hidden', true);
+    const pts = series.map((s) => svg.append('circle').attr('r', 4).style('fill', s.c).attr('hidden', true));
+    const t = SV.tip(el);
+    const bis = d3.bisector((d) => d.t).center;
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mb - mt)
+      .attr('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const d = rows[bis(rows, x.invert(px))];
+        regua.attr('x1', x(d.t)).attr('x2', x(d.t)).attr('hidden', null);
+        series.forEach((s, i) => pts[i].attr('cx', x(d.t)).attr('cy', y(d[s.k])).attr('hidden', null));
+        SV.mostra(t, el, x(d.t), y(d.imovel_bruto), [
+          [SV.mes(d.mes) + (d.dado_real_venda ? '' : ' (preço estimado)'), null],
+          ...series.map((s) => [s.n, SV.fmt('brl', d[s.k]), s.c]),
+          ['Aluguel do mês', SV.fmt('brl', d.aluguel_mes)],
+        ]);
+      })
+      .on('pointerleave', () => { t.hidden = true; regua.attr('hidden', true); pts.forEach((p) => p.attr('hidden', true)); });
+    if (!el.dataset.animou && !SV.reduz()) {
+      el.dataset.animou = '1';
+      paths.forEach((p, i) => {
+        const L = p.node().getTotalLength(), fim = series[i].k === 'valor_imovel' ? '5 4' : null;
+        p.attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L)
+          .transition().duration(900).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0)
+          .on('end', () => p.attr('stroke-dasharray', fim).attr('stroke-dashoffset', null));
+      });
+    }
+  });
+
+  dash.draw('anual', (el) => {
+    const r = dash.data('anual');
+    if (!SV.estado(el, r)) return;
+    const rows = r.data;
+    const W = el.clientWidth, H = 300, mt = 10, mb = 26, mr = 8;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Barras por ano com a valorização do imóvel em João Pessoa, a Selic e o IPCA');
+    const ks = [{ k: 'imovel', n: 'Valorização do imóvel', c: SV.cor(0) }, { k: 'selic', n: 'Selic', c: SV.cor(1) }, { k: 'ipca', n: 'IPCA', c: SV.cor(2) }];
+    const vals = rows.flatMap((d) => ks.map((s) => d[s.k]));
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals)]).nice().range([H - mb, mt]);
+    const pf = (v) => Math.round(v * 100) + '%';
+    const gy = svg.append('g').attr('class', 'grid');
+    const ml = SV.eixoY(gy, y, pf, W);
+    gy.attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(pf).tickSize(-(W - ml - mr)))
+      .call((s) => s.select('.domain').remove());
+    const rot = (d) => String(d.ano).replace(/ \(até .*\)/, '') + (d.estimado ? '*' : '');
+    const x0 = d3.scaleBand().domain(rows.map(rot)).range([ml, W - mr]).paddingInner(0.25).paddingOuter(0.1);
+    const x1 = d3.scaleBand().domain(ks.map((s) => s.k)).range([0, x0.bandwidth()]).padding(0.08);
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const ax = svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x0).tickSize(0));
+    ax.select('.domain').remove();
+    if (x0.step() < 34) ax.selectAll('text').text((d) => "'" + d.slice(2));
+    const t = SV.tip(el);
+    const g = svg.selectAll('g.ano').data(rows).join('g').attr('class', 'ano').attr('transform', (d) => `translate(${x0(rot(d))},0)`);
+    g.selectAll('rect').data((d) => ks.map((s) => ({ s, v: d[s.k], d }))).join('rect')
+      .attr('x', (e) => x1(e.s.k)).attr('width', x1.bandwidth())
+      .attr('y', (e) => y(Math.max(0, e.v))).attr('height', (e) => Math.abs(y(e.v) - y(0)))
+      .attr('rx', 2).style('fill', (e) => e.s.c).style('opacity', (e) => e.d.estimado && e.s.k === 'imovel' ? 0.55 : 1);
+    g.append('rect').attr('x', 0).attr('y', mt).attr('width', x0.bandwidth()).attr('height', H - mb - mt).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, d) => {
+        const [px, py] = d3.pointer(ev, el);
+        SV.mostra(t, el, px, py, [[String(d.ano) + (d.estimado ? ' (preço estimado em parte do ano)' : ''), null],
+          ...ks.map((s) => [s.n, SV.fmt('pct1', d[s.k]), s.c])]);
+      })
+      .on('pointerleave', () => { t.hidden = true; });
+  });
+
+  dash.draw('janelas', (el) => {
+    const r = dash.data('janelas');
+    if (!SV.estado(el, r)) return;
+    const rows = r.data.map((d) => ({ ...d, t: SV.parse(d.inicio) }));
+    const W = el.clientWidth, H = 280, mt = 14, mb = 26, mr = 12;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Rentabilidade líquida ao ano do imóvel e do Tesouro Selic conforme a data de início');
+    const ks = [{ k: 'imovel_liquido_aa', n: 'Imóvel (líquido)', c: SV.cor(0) }, { k: 'tesouro_liquido_aa', n: 'Tesouro Selic (líquido)', c: SV.cor(1) }];
+    const vals = rows.flatMap((d) => ks.map((s) => d[s.k]));
+    const y = d3.scaleLinear().domain([d3.min(vals) * 0.9, d3.max(vals) * 1.05]).nice().range([H - mb, mt]);
+    const pf = (v) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '%';
+    const gy = svg.append('g').attr('class', 'grid');
+    const ml = SV.eixoY(gy, y, pf, W);
+    const x = d3.scaleUtc().domain(d3.extent(rows, (d) => d.t)).range([ml + 6, W - mr - 6]);
+    gy.attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(pf).tickSize(-(W - ml - mr)))
+      .call((s) => s.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - mb})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - ml) / 70))).tickFormat(d3.utcFormat('%Y')));
+    ks.forEach((s) => {
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', s.c).attr('stroke-width', 2)
+        .attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d[s.k])));
+      svg.selectAll(null).data(rows).join('circle').attr('cx', (d) => x(d.t)).attr('cy', (d) => y(d[s.k])).attr('r', 3).style('fill', s.c);
+    });
+    const t = SV.tip(el);
+    const regua = svg.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-reference)').attr('hidden', true);
+    const bis = d3.bisector((d) => d.t).center;
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mb - mt).attr('fill', 'transparent')
+      .style('touch-action', 'pan-y')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const d = rows[bis(rows, x.invert(px))];
+        regua.attr('x1', x(d.t)).attr('x2', x(d.t)).attr('hidden', null);
+        SV.mostra(t, el, x(d.t), y(d.imovel_liquido_aa), [
+          ['Início em ' + SV.mes(d.inicio) + ' (' + Math.round(d.meses / 12 * 10) / 10 + ' anos)', null],
+          ...ks.map((s) => [s.n, SV.fmt('pct2', d[s.k]) + ' a.a.', s.c]),
+        ]);
+      })
+      .on('pointerleave', () => { t.hidden = true; regua.attr('hidden', true); });
+  });
+
+  dash.draw('sensibilidade', (tb) => {
+    const r = dash.data('sensibilidade');
+    tb.replaceChildren();
+    if (r.status !== 'ok') {
+      if (r.status !== 'loading') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'err'; td.textContent = 'Não foi possível carregar estes dados.'; }
+      return;
+    }
+    r.data.forEach((d) => {
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = d.cenario;
+      const a = tr.insertCell(); a.className = 'r'; a.textContent = SV.fmt('pct2', d.imovel_aa);
+      const b = tr.insertCell(); b.className = 'r'; b.textContent = SV.fmt('pct2', d.tesouro_aa);
+      const c = tr.insertCell();
+      const dif = d.imovel_aa - d.tesouro_aa;
+      c.textContent = Math.abs(dif) < 0.005 ? 'Empate' : dif > 0 ? 'Imóvel' : 'Tesouro Selic';
+    });
+  });
+
+  dash.draw('premissas', (tb) => {
+    const r = dash.data('premissas');
+    tb.replaceChildren();
+    if (r.status !== 'ok') return;
+    r.data.forEach((d) => { const tr = tb.insertRow(); tr.insertCell().textContent = d.premissa; tr.insertCell().textContent = d.valor; });
+  });
+</script>
